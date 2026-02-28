@@ -30,6 +30,13 @@ nf-core HiFi Human WGS 파이프라인은 **이중监控系统(Dual Monitoring S
 | [REUSE_HIFI_MODULES_INTEGRATION.md](REUSE_HIFI_MODULES_INTEGRATION.md) | HiFi modules 통합 | 개발자 |
 | [REUSE_OPTIONAL_MODULES_PATTERN.md](REUSE_OPTIONAL_MODULES_PATTERN.md) | Optional modules | 개발자 |
 
+### 📚 개발 문서
+
+| 문서 | 용도 | 대상 |
+|------|------|------|
+| [GIT.md](GIT.md) | Git 사용 가이드 | 개발자 |
+| [CODE_LOG.md](CODE_LOG.md) | 코드 변경 로그 | 개발자 |
+
 ---
 
 ## 빠른 링크
