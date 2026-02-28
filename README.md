@@ -26,7 +26,7 @@
 <!-- TODO nf-core:
    Complete this sentence with a 2-3 sentence summary of what types of data the pipeline ingests, a brief overview of the
    major pipeline sections and the types of output it produces. You're giving an overview to someone new
-   to nf-core here, in 15-20 seconds. For an example, see https://github.com/nf-core/rnaseq/blob/master/README.md#introduction
+   to nf-core here, in 15-20 seconds. For an example, see https://github.com/nf-core/hifihumanwgs/blob/master/README.md#introduction
 -->
 
 <!-- TODO nf-core: Include a figure that guides the user through the major workflow steps. Many nf-core
@@ -69,6 +69,57 @@ nextflow run nf-core/hifihumanwgs \
 > Please provide pipeline parameters via the CLI or Nextflow `-params-file` option. Custom config files including those provided by the `-c` Nextflow option can be used to provide any configuration _**except for parameters**_; see [docs](https://nf-co.re/docs/usage/getting_started/configuration#custom-configuration-files).
 
 For more details and further functionality, please refer to the [usage documentation](https://nf-co.re/hifihumanwgs/usage) and the [parameter documentation](https://nf-co.re/hifihumanwgs/parameters).
+
+### Optional Analysis Modules
+
+The following optional downstream analysis modules are **enabled by default**:
+
+- **PBSTARPHASE**: Star-based phasing (requires SV VCF)
+- **METHBAT**: Methylation analysis (requires methylation pileup BEDs)
+- **PHARMCAT**: Pharmacogenomics analysis (requires PharmCAT positions VCF)
+
+> [!NOTE]
+> These modules run by default. Use the `--skip_*` flags to disable them.
+
+#### Usage
+
+> [!WARNING]
+> **Important**: Boolean parameters follow nf-core standard syntax. Do NOT use `true`/`false` values.
+
+**To disable optional modules (use skip flags):**
+```bash
+nextflow run nf-core/hifihumanwgs \
+   -profile docker \
+   --input samplesheet.csv \
+   --skip_pbstarphase \
+   --skip_methbat \
+   --skip_pharmcat \
+   --outdir results
+```
+
+**To enable modules (default behavior, flags can be omitted):**
+```bash
+nextflow run nf-core/hifihumanwgs \
+   -profile docker \
+   --input samplesheet.csv \
+   --outdir results
+```
+
+**❌ Incorrect usage (will cause errors):**
+```bash
+# DO NOT use true/false values
+--skip_pbstarphase true   # ERROR: Value is [string] but should be [boolean]
+--skip_pharmcat false     # ERROR: Value is [string] but should be [boolean]
+```
+
+**✅ Correct usage (nf-core standard):**
+```bash
+# Use --skip flag to disable (sets to true)
+--skip_pbstarphase
+
+# Omit flag entirely to enable (uses schema default: false)
+# Default is false, so modules are enabled by default
+```
 
 ## Pipeline output
 

@@ -10,24 +10,45 @@
             "sample": {
                 "type": "string",
                 "pattern": "^\\S+$",
-                "errorMessage": "Sample name must be provided and cannot contain spaces",
-                "meta": ["id"]
+                "description": "Sample ID (must match BAM @RG SM tag and VCF sample ID)",
+                "meta": ["id"],
+                "errorMessage": "Sample name must be provided and cannot contain spaces"
             },
-            "fastq_1": {
+            "bam": {
                 "type": "string",
                 "format": "file-path",
-                "exists": true,
-                "pattern": "^([\\S\\s]*\\/)?[^\\s\\/]+\\.f(ast)?q\\.gz$",
-                "errorMessage": "FastQ file for reads 1 must be provided, cannot contain spaces and must have extension '.fq.gz' or '.fastq.gz'"
+                "pattern": "^\\S+\\.bam$",
+                "description": "Path to HiFi reads BAM file",
+                "errorMessage": "BAM file must be provided and have extension '.bam'"
             },
-            "fastq_2": {
+            "sex": {
+                "type": ["string", "integer"],
+                "enum": ["0", "1", "2", 0, 1, 2],
+                "description": "Sample sex: 0=unknown, 1=male, 2=female",
+                "errorMessage": "Sex must be 0 (unknown), 1 (male), or 2 (female)"
+            },
+            "phenotype": {
+                "type": ["string", "integer"],
+                "enum": ["0", "1", "2", 0, 1, 2],
+                "description": "Sample phenotype: 0=unknown, 1=unaffected, 2=affected",
+                "errorMessage": "Phenotype must be 0 (unknown), 1 (unaffected), or 2 (affected)"
+            },
+            "paternal_id": {
+                "type": ["string", "integer", "null"],
+                "description": "Father's sample ID (0 if not applicable)"
+            },
+            "maternal_id": {
+                "type": ["string", "integer", "null"],
+                "description": "Mother's sample ID (0 if not applicable)"
+            },
+            "case_id": {
                 "type": "string",
-                "format": "file-path",
-                "exists": true,
-                "pattern": "^([\\S\\s]*\\/)?[^\\s\\/]+\\.f(ast)?q\\.gz$",
-                "errorMessage": "FastQ file for reads 2 cannot contain spaces and must have extension '.fq.gz' or '.fastq.gz'"
+                "pattern": "^\\S+$",
+                "description": "Family/group ID for joint calling",
+                "meta": ["case_id"],
+                "errorMessage": "Case ID must be provided and cannot contain spaces"
             }
         },
-        "required": ["sample", "fastq_1"]
+        "required": ["sample", "bam", "sex", "phenotype", "paternal_id", "maternal_id", "case_id"]
     }
 }

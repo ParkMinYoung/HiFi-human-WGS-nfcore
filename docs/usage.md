@@ -95,6 +95,112 @@ genome: 'GRCh37'
 
 You can also generate such `YAML`/`JSON` files via [nf-core/launch](https://nf-co.re/launch).
 
+## Boolean Parameters (Skip Flags)
+
+### Overview
+
+This pipeline includes several optional downstream analysis modules that are **enabled by default**:
+
+- **PBSTARPHASE**: Star-based phasing (`--skip_pbstarphase`, default: `false`)
+- **METHBAT**: Methylation analysis (`--skip_methbat`, default: `false`)
+- **PHARMCAT**: Pharmacogenomics analysis (`--skip_pharmcat`, default: `false`)
+
+> [!NOTE]
+> Default value is `false`, meaning these modules **run by default**. Use `--skip_*` flags to disable them.
+
+### ⚠️ Important: Boolean Parameter Syntax
+
+> [!WARNING]
+> **nf-core Boolean Parameter Standard**: Do NOT use `true` or `false` values with boolean parameters. Use the flag only.
+
+#### Correct Usage ✅
+
+```bash
+# To disable a module (set skip to true)
+nextflow run nf-core/hifihumanwgs \
+  --skip_pbstarphase \
+  --skip_methbat \
+  --skip_pharmcat
+
+# To enable modules (default behavior, flags can be omitted)
+nextflow run nf-core/hifihumanwgs \
+  --input samplesheet.csv \
+  --genome GRCh38
+# No --skip_* flags needed, modules run by default
+
+# Explicit enable using --no- prefix
+nextflow run nf-core/hifihumanwgs \
+  --no-skip_pbstarphase \
+  --no-skip_methbat \
+  --no-skip_pharmcat
+```
+
+#### Incorrect Usage ❌
+
+```bash
+# DO NOT use true/false values - this will cause validation errors!
+--skip_pbstarphase true   # ERROR: Value is [string] but should be [boolean]
+--skip_pharmcat false     # ERROR: Value is [string] but should be [boolean]
+```
+
+### Why This Syntax?
+
+nf-core pipelines use the nf-schema plugin for parameter validation. When you specify `--param value`, Nextflow interprets `value` as a string, even if you intended it to be boolean. The nf-core standard is:
+
+| Command | Result | Type | Module Status |
+|---------|--------|------|---------------|
+| `--skip_process` | `true` | boolean ✅ | Disabled |
+| `--no-skip_process` | `false` | boolean ✅ | Enabled |
+| (omit parameter) | `false` (default) | boolean ✅ | Enabled (default) |
+| `--skip_process true` | `"true"` | string ❌ | Validation error |
+| `--skip_process false` | `"false"` | string ❌ | Validation error |
+
+### Example: Running with All Modules (Default)
+
+```bash
+# All optional modules run by default
+nextflow run nf-core/hifihumanwgs \
+  -profile docker \
+  --input samplesheet.csv \
+  --genome GRCh38 \
+  --ref_map /path/to/GRCh38.ref_map.v3p1p0.tsv \
+  --ref_base_path /path/to/resources \
+  --outdir results
+
+# PBSTARPHASE, METHBAT, PHARMCAT will run (if requirements met)
+```
+
+### Example: Disabling Specific Modules
+
+```bash
+# Disable PBSTARPHASE and METHBAT, keep PHARMCAT enabled
+nextflow run nf-core/hifihumanwgs \
+  -profile docker \
+  --input samplesheet.csv \
+  --genome GRCh38 \
+  --ref_map /path/to/GRCh38.ref_map.v3p1p0.tsv \
+  --ref_base_path /path/to/resources \
+  --skip_pbstarphase \
+  --skip_methbat \
+  --outdir results
+```
+
+### Example: Disable All Optional Modules
+
+```bash
+# Disable all optional analysis modules
+nextflow run nf-core/hifihumanwgs \
+  -profile docker \
+  --input samplesheet.csv \
+  --genome GRCh38 \
+  --ref_map /path/to/GRCh38.ref_map.v3p1p0.tsv \
+  --ref_base_path /path/to/resources \
+  --skip_pbstarphase \
+  --skip_methbat \
+  --skip_pharmcat \
+  --outdir results
+```
+
 ### Updating the pipeline
 
 When you run the above command, Nextflow automatically pulls the pipeline code from GitHub and stores it as a cached version. When running the pipeline after this, it will always use the cached version if available - even if the pipeline has been updated since. To make sure that you're running the latest version of the pipeline, make sure that you regularly update the cached version of the pipeline:
@@ -171,7 +277,7 @@ Specify the path to a specific config file (this is a core Nextflow command). Se
 
 ### Resource requests
 
-Whilst the default requirements set within the pipeline will hopefully work for most people and with most input data, you may find that you want to customise the compute resources that the pipeline requests. Each step in the pipeline has a default set of requirements for number of CPUs, memory and time. For most of the pipeline steps, if the job exits with any of the error codes specified [here](https://github.com/nf-core/rnaseq/blob/4c27ef5610c87db00c3c5a3eed10b1d161abf575/conf/base.config#L18) it will automatically be resubmitted with higher resources request (2 x original, then 3 x original). If it still fails after the third attempt then the pipeline execution is stopped.
+Whilst the default requirements set within the pipeline will hopefully work for most people and with most input data, you may find that you want to customise the compute resources that the pipeline requests. Each step in the pipeline has a default set of requirements for number of CPUs, memory and time. For most of the pipeline steps, if the job exits with any of the error codes specified [here](https://github.com/nf-core/hifihumanwgs/blob/master/conf/base.config#L18) it will automatically be resubmitted with higher resources request (2 x original, then 3 x original). If it still fails after the third attempt then the pipeline execution is stopped.
 
 To change the resource requests, please see the [max resources](https://nf-co.re/docs/usage/configuration#max-resources) and [tuning workflow resources](https://nf-co.re/docs/usage/configuration#tuning-workflow-resources) section of the nf-core website.
 

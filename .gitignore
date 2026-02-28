@@ -7,3 +7,33 @@ testing/
 testing*
 *.pyc
 null/
+
+# Session files
+SESSION_SUMMARY_*.txt
+NEW_SESSION.sh
+
+# Log files
+*.log
+logs/
+log/
+
+# Testing files
+samplesheet_*.csv
+stub_test_run.log
+lint_recheck.log
+
+# Temporary files
+tmp/
+*.tmp
+*.backup
+*.backup_*
+
+# Generated assets
+assets/genome.fa*
+assets/multiqc_config/
+
+# Results directory
+workspace/
+
+# IDE files
+.claude/

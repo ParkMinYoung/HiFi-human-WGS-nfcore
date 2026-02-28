@@ -52,25 +52,90 @@
                 "genome": {
                     "type": "string",
                     "description": "Name of iGenomes reference.",
+                    "default": "GRCh38",
                     "fa_icon": "fas fa-book",
                     "help_text": "If using a reference genome configured in the pipeline using iGenomes, use this parameter to give the ID for the reference. This is then used to build the full paths for all required reference genome files e.g. `--genome GRCh38`. \n\nSee the [nf-core website docs](https://nf-co.re/usage/reference_genomes) for more details."
                 },
                 "fasta": {
                     "type": "string",
                     "format": "file-path",
-                    "exists": true,
                     "mimetype": "text/plain",
                     "pattern": "^\\S+\\.fn?a(sta)?(\\.gz)?$",
-                    "description": "Path to FASTA genome file.",
-                    "help_text": "This parameter is *mandatory* if `--genome` is not specified. If you don't have a BWA index available this will be generated for you automatically. Combine with `--save_reference` to save BWA index for future runs.",
+                    "description": "Path to FASTA genome file (mandatory).",
+                    "help_text": "This parameter is *mandatory*. You must provide the path to the reference FASTA file.",
                     "fa_icon": "far fa-file-code"
+                },
+                "fasta_fai": {
+                    "type": "string",
+                    "format": "file-path",
+                    "pattern": "^\\S+\\.fn?a(sta)?\\.fai$",
+                    "description": "Path to FASTA index file (mandatory).",
+                    "help_text": "This parameter is *mandatory*. You must provide the path to the FASTA index file.",
+                    "fa_icon": "far fa-file-alt"
+                },
+                "trgt_catalog": {
+                    "type": "string",
+                    "format": "file-path",
+                    "pattern": "^\\S+\\.bed(\\.gz)?$",
+                    "description": "Path to TRGT catalog BED file (mandatory).",
+                    "help_text": "TRGT tandem repeat genotyping catalog file.",
+                    "fa_icon": "fas fa-file-alt"
+                },
+                "sawfish_exclude_bed": {
+                    "type": "string",
+                    "format": "file-path",
+                    "pattern": "^\\S+\\.bed(\\.gz)?$",
+                    "description": "Path to Sawfish exclude regions BED file.",
+                    "help_text": "BED file containing regions to exclude from SV discovery.",
+                    "fa_icon": "fas fa-file-alt"
+                },
+                "expected_male_bed": {
+                    "type": "string",
+                    "format": "file-path",
+                    "pattern": "^\\S+\\.bed(\\.gz)?$",
+                    "description": "Path to expected male copy number BED file.",
+                    "help_text": "BED file with expected copy numbers for male samples (XY).",
+                    "fa_icon": "fas fa-file-alt"
+                },
+                "expected_female_bed": {
+                    "type": "string",
+                    "format": "file-path",
+                    "pattern": "^\\S+\\.bed(\\.gz)?$",
+                    "description": "Path to expected female copy number BED file.",
+                    "help_text": "BED file with expected copy numbers for female samples (XX).",
+                    "fa_icon": "fas fa-file-alt"
+                },
+                "methbat_cpg_islands": {
+                    "type": "string",
+                    "format": "file-path",
+                    "pattern": "^\\S+\\.(bed|tsv)(\\.gz)?$",
+                    "description": "Path to CpG islands BED/TSV file (optional).",
+                    "help_text": "CpG islands for methylation analysis with MethBat. BED or TSV format (chrom, start, end, name).",
+                    "fa_icon": "fas fa-file-alt"
+                },
+                "pharmcat_positions_vcf": {
+                    "type": "string",
+                    "format": "file-path",
+                    "pattern": "^\\S+\\.vcf(\\.gz)?$",
+                    "description": "Path to PharmCAT positions VCF file (optional).",
+                    "help_text": "PharmCAT pharmacogenomics positions file.",
+                    "fa_icon": "fas fa-file-alt"
+                },
+                "mosdepth_bed": {
+                    "type": "string",
+                    "format": "file-path",
+                    "pattern": "^\\S+\\.bed(\\.gz)?$",
+                    "description": "Path to MOSDEPTH target regions BED file (optional).",
+                    "help_text": "BED file for targeted depth analysis with mosdepth. If not provided, whole-genome depth will be calculated.",
+                    "fa_icon": "fas fa-file-alt"
                 },
                 "igenomes_ignore": {
                     "type": "boolean",
                     "description": "Do not load the iGenomes reference config.",
+                    "default": true,
                     "fa_icon": "fas fa-ban",
                     "hidden": true,
-                    "help_text": "Do not load `igenomes.config` when running the pipeline. You may choose this option if you observe clashes between custom parameters and those supplied in `igenomes.config`."
+                    "help_text": "Do not load `igenomes.config` when running the pipeline."
                 },
                 "igenomes_base": {
                     "type": "string",
@@ -236,6 +301,27 @@
                 "show_hidden": {
                     "type": "boolean",
                     "description": "Display hidden parameters in the help message (only works when --help or --help_full are provided)."
+                },
+                "skip_pbstarphase": {
+                    "type": "boolean",
+                    "description": "Skip PBSTARPHASE analysis.",
+                    "default": false,
+                    "fa_icon": "fas fa-forward",
+                    "help_text": "Skip PBSTARPHASE (Star-based phasing) analysis. This is an optional downstream analysis that depends on HIPHASE output. Default: false (module is enabled by default)."
+                },
+                "skip_methbat": {
+                    "type": "boolean",
+                    "description": "Skip METHBAT methylation analysis.",
+                    "default": false,
+                    "fa_icon": "fas fa-forward",
+                    "help_text": "Skip METHBAT (Methylation analysis). This is an optional analysis that requires methylation pileup BEDs from upstream. Default: false (module is enabled by default)."
+                },
+                "skip_pharmcat": {
+                    "type": "boolean",
+                    "description": "Skip PHARMCAT pharmacogenomics analysis.",
+                    "default": false,
+                    "fa_icon": "fas fa-forward",
+                    "help_text": "Skip PHARMCAT (Pharmacogenomics) analysis. This is an optional downstream analysis that depends on HIPHASE output. Default: false (module is enabled by default)."
                 }
             }
         }

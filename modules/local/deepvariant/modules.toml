@@ -1,0 +1,5 @@
+name = "deepvariant"
+description = "DeepVariant small variant caller (CPU version)"
+version = "1.9.0"
+container = "docker.io/google/deepvariant:1.9.0"
+author = "Google Brain"

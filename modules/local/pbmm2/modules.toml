@@ -1,0 +1,5 @@
+name = "pbmm2_align"
+description = "PacBio BAM/CRAM mapper for HiFi reads"
+version = "1.15.0"
+container = "quay.io/pacbio/pbmm2@sha256:7c59f6ad2bb6c4ef4368056a80e9a2e5e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8"
+author = "PacBio"
