@@ -2,7 +2,7 @@ process TRGT {
     tag "$meta.id"
     label 'process_high'
 
-    container "quay.io/pacbio/trgt:5.0.0_build3"
+    container "quay.io/pacbio/trgt@sha256:be0ed7c173d221bd84e360b2b056e2abbecadd07ed86ffd4883a5cecca7a1e57"
 
     input:
     tuple val(meta), path(bam), path(bai)

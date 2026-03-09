@@ -1,13 +1,13 @@
 process PBSTARPHASE {
     tag "$meta.id"
-    label 'process_low'
+    label 'process_high'
 
     container "quay.io/pacbio/pbstarphase@sha256:b63d7abb718a11c29080cef19026d7c38b8d87df957969dd17b27b15c56de68b"
 
     input:
     tuple val(meta), path(bam), path(bai)
-    path phased_vcf
-    path phased_vcf_tbi
+    tuple val(meta2), path(phased_vcf), path(phased_vcf_tbi)
+    tuple val(meta3), path(sv_vcf), path(sv_vcf_tbi)
     path ref_fasta
 
     output:
@@ -17,14 +17,24 @@ process PBSTARPHASE {
 
     script:
     """
-    # Stub implementation for testing
-    echo '{"sample_id": "${meta.id}", "diplotype": "stub"}' > ${meta.id}.pbstarphase.json
-    echo 'sample_id\thla_a\thla_b' > ${meta.id}.pharmcat.tsv
-    echo "${meta.id}\tHLA-A*01:01:01G\tHLA-B*07:02:01" >> ${meta.id}.pharmcat.tsv
+    # PBSTARPHASE: Star-based phasing for HLA typing
+    # Reference: https://github.com/pacbio/pbstarphase
+    # WDL reference: Always provides both small variant and SV VCFs
+
+    pbstarphase --version
+
+    pbstarphase diplotype \\
+        --database /opt/pbstarphase_db.json.gz \\
+        --reference ${ref_fasta} \\
+        --vcf ${phased_vcf} \\
+        --sv-vcf ${sv_vcf} \\
+        --bam ${bam} \\
+        --output-calls ${meta.id}.pbstarphase.json \\
+        --pharmcat-tsv ${meta.id}.pharmcat.tsv
 
     cat <<-END_VERSIONS > versions.yml
     "${task.process}":
-        pbstarphase: 1.0.0
+        pbstarphase: \$(pbstarphase --version 2>&1 | awk '{print \$2}')
     END_VERSIONS
     """
 

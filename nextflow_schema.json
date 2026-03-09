@@ -81,14 +81,6 @@
                     "help_text": "TRGT tandem repeat genotyping catalog file.",
                     "fa_icon": "fas fa-file-alt"
                 },
-                "sawfish_exclude_bed": {
-                    "type": "string",
-                    "format": "file-path",
-                    "pattern": "^\\S+\\.bed(\\.gz)?$",
-                    "description": "Path to Sawfish exclude regions BED file.",
-                    "help_text": "BED file containing regions to exclude from SV discovery.",
-                    "fa_icon": "fas fa-file-alt"
-                },
                 "expected_male_bed": {
                     "type": "string",
                     "format": "file-path",
@@ -105,18 +97,34 @@
                     "help_text": "BED file with expected copy numbers for female samples (XX).",
                     "fa_icon": "fas fa-file-alt"
                 },
-                "methbat_cpg_islands": {
+                "fail_reads_bam": {
                     "type": "string",
                     "format": "file-path",
-                    "pattern": "^\\S+\\.(bed|tsv)(\\.gz)?$",
-                    "description": "Path to CpG islands BED/TSV file (optional).",
-                    "help_text": "CpG islands for methylation analysis with MethBat. BED or TSV format (chrom, start, end, name).",
+                    "pattern": "^\\S+\\.bam$",
+                    "description": "Path to fail reads BAM file for TRGT enrichment.",
+                    "help_text": "Fail reads BAM file to be processed and merged with HiFi BAM for TRGT tandem repeat genotyping in targeted regions. This is optional - if not provided, only HiFi BAM will be used for TRGT.",
                     "fa_icon": "fas fa-file-alt"
+                },
+                "fail_reads_bed": {
+                    "type": "string",
+                    "format": "file-path",
+                    "pattern": "^\\S+\\.bed(\\.gz)?$",
+                    "description": "Path to fail reads target regions BED file.",
+                    "help_text": "BED file defining target regions for fail reads subset. Required if fail_reads_bam is provided.",
+                    "fa_icon": "fas fa-file-alt"
+                },
+                "fail_reads_bait_fasta": {
+                    "type": "string",
+                    "format": "file-path",
+                    "pattern": "^\\S+\\.fn?a(sta)?(\\.gz)?$",
+                    "description": "Path to bait reference FASTA for fail reads alignment.",
+                    "help_text": "Bait reference FASTA file for initial fail reads alignment. Required if fail_reads_bam is provided.",
+                    "fa_icon": "fas fa-file-code"
                 },
                 "pharmcat_positions_vcf": {
                     "type": "string",
                     "format": "file-path",
-                    "pattern": "^\\S+\\.vcf(\\.gz)?$",
+                    "pattern": "^\\S+\\.vcf(\\.gz|\\.bgz)?$",
                     "description": "Path to PharmCAT positions VCF file (optional).",
                     "help_text": "PharmCAT pharmacogenomics positions file.",
                     "fa_icon": "fas fa-file-alt"
@@ -128,6 +136,33 @@
                     "description": "Path to MOSDEPTH target regions BED file (optional).",
                     "help_text": "BED file for targeted depth analysis with mosdepth. If not provided, whole-genome depth will be calculated.",
                     "fa_icon": "fas fa-file-alt"
+                },
+                "genome_base": {
+                    "type": "string",
+                    "format": "directory-path",
+                    "description": "Path to reference genome base directory.",
+                    "default": "/ess/dlstibm/home/minmin/project/HiFi-human-WGS-WDL__v3.2.0/resources/hifi-wdl-resources-v3.1.0/GRCh38",
+                    "help_text": "Base directory for reference genome files.",
+                    "fa_icon": "fas fa-folder-open",
+                    "hidden": true
+                },
+                "sv_vcf": {
+                    "type": "string",
+                    "format": "file-path",
+                    "pattern": "^\\S+\\.vcf(\\.gz)?$",
+                    "description": "Path to structural variant VCF file for PBSTARPHASE (optional).",
+                    "help_text": "SV VCF file for HLA typing with PBSTARPHASE. Default: genome_base/sv_pop_vcfs/CoLoRSdb.GRCh38.v1.2.0.pbsv.jasmine.vcf.gz",
+                    "fa_icon": "fas fa-file-alt",
+                    "hidden": true
+                },
+                "methbat_regions": {
+                    "type": "string",
+                    "format": "file-path",
+                    "pattern": "^\\S+\\.(tsv|bed)(\\.gz)?$",
+                    "description": "Path to METHBAT regions TSV/BED file (optional).",
+                    "help_text": "Regions file for methylation analysis. Default: genome_base/methbat/cpgIslandExt.sorted.hg38.tsv",
+                    "fa_icon": "fas fa-file-alt",
+                    "hidden": true
                 },
                 "igenomes_ignore": {
                     "type": "boolean",
@@ -302,6 +337,14 @@
                     "type": "boolean",
                     "description": "Display hidden parameters in the help message (only works when --help or --help_full are provided)."
                 },
+                "workflow": {
+                    "type": "string",
+                    "description": "Workflow type to run.",
+                    "default": "singleton",
+                    "enum": ["singleton", "family"],
+                    "fa_icon": "fas fa-project-diagram",
+                    "help_text": "Specify the workflow type: 'singleton' for single sample analysis (default), or 'family' for family-based joint calling (TODO: not yet implemented)."
+                },
                 "skip_pbstarphase": {
                     "type": "boolean",
                     "description": "Skip PBSTARPHASE analysis.",
@@ -322,6 +365,113 @@
                     "default": false,
                     "fa_icon": "fas fa-forward",
                     "help_text": "Skip PHARMCAT (Pharmacogenomics) analysis. This is an optional downstream analysis that depends on HIPHASE output. Default: false (module is enabled by default)."
+                },
+                "sawfish_exclude_bed": {
+                    "type": "string",
+                    "format": "file-path",
+                    "pattern": "^\\S+\\.bed(\\.gz)?$",
+                    "description": "Path to Sawfish exclude regions BED file.",
+                    "help_text": "BED file containing regions to exclude from SV discovery (CNV excluded regions).",
+                    "fa_icon": "fas fa-file-alt",
+                    "hidden": true
+                },
+                "skip_sawfish": {
+                    "type": "boolean",
+                    "description": "Skip Sawfish structural variant calling.",
+                    "default": false,
+                    "fa_icon": "fas fa-forward",
+                    "help_text": "Skip Sawfish (SV calling) analysis. This is an optional analysis that requires DEEPVARIANT output. Default: false (module is enabled by default)."
+                },
+                "skip_mitorsaw": {
+                    "type": "boolean",
+                    "description": "Skip Mitorsaw mitochondrial DNA analysis.",
+                    "default": false,
+                    "fa_icon": "fas fa-battery-full",
+                    "help_text": "Skip Mitorsaw (mtDNA analysis). This is an optional analysis that identifies and quantifies mitochondrial variants and haplotypes. Default: false (module is enabled by default)."
+                },
+                "skip_tertiary": {
+                    "type": "boolean",
+                    "description": "Skip tertiary variant filtering and annotation.",
+                    "default": false,
+                    "fa_icon": "fas fa-filter",
+                    "help_text": "Skip Tertiary Analysis (Slivar variant filtering). This is an optional analysis that performs variant filtering, annotation, and compound heterozygous detection. Requires HIPHASE output. Default: false (module is enabled by default)."
+                },
+                "skip_svpack": {
+                    "type": "boolean",
+                    "description": "Skip SVpack structural variant filtering and annotation.",
+                    "default": false,
+                    "fa_icon": "fas fa-dna",
+                    "help_text": "Skip SVPACK_FILTER (Structural Variant filtering). This is an optional analysis that performs SV filtering, annotation, and population frequency matching. Requires SAWFISH_CALL output. Default: false (module is enabled by default)."
+                },
+                "skip_roh": {
+                    "type": "boolean",
+                    "description": "Skip Runs of Homozygosity (ROH) analysis.",
+                    "default": false,
+                    "fa_icon": "fas fa-layer-group",
+                    "help_text": "Skip BCFTOOLS_ROH (Runs of Homozygosity analysis). This is an optional analysis that identifies regions of homozygosity in the genome, which can indicate consanguinity or autozygosity. Requires HIPHASE phased small variant VCF. Default: false (module is enabled by default)."
+                },
+                "skip_fail_reads": {
+                    "type": "boolean",
+                    "description": "Skip fail reads processing and merging.",
+                    "default": true,
+                    "fa_icon": "fas fa-ban",
+                    "help_text": "Skip fail reads processing for TRGT enrichment. When disabled (false), fail_reads_bam will be processed through bait alignment, re-alignment to reference, and BED subsetting, then merged with HiFi BAM for TRGT. Default: true (skip fail reads processing)."
+                },
+                "roh_min_length": {
+                    "type": "integer",
+                    "description": "Minimum length for ROH segments in base pairs.",
+                    "default": 100000,
+                    "fa_icon": "fas fa-ruler",
+                    "help_text": "Minimum length threshold for ROH (Runs of Homozygosity) segments. Segments shorter than this will be filtered out. Default: 100000 (100 kb)."
+                },
+                "roh_min_qual": {
+                    "type": "integer",
+                    "description": "Minimum quality score for ROH segments.",
+                    "default": 20,
+                    "fa_icon": "fas fa-star",
+                    "help_text": "Minimum quality score threshold for ROH (Runs of Homozygosity) segments. Segments with quality below this will be filtered out. Default: 20."
+                },
+                "phenotypes": {
+                    "type": "string",
+                    "description": "HPO terms for phenotype-based variant prioritization.",
+                    "default": "HP:0000001",
+                    "fa_icon": "fas fa-dna",
+                    "help_text": "Comma or semicolon-delimited HPO (Human Phenotype Ontology) terms for phenotype-based variant ranking in Phrank analysis. Example: 'HP:0001250;HP:0004322' for seizures and intellectual disability. Default: 'HP:0000001' (All)."
+                },
+                "tertiary_max_af": {
+                    "type": "number",
+                    "description": "Maximum allele frequency for variant filtering.",
+                    "default": 0.03,
+                    "fa_icon": "fas fa-percentage",
+                    "help_text": "Maximum gnomAD allele frequency threshold for filtering common variants. Variants with AF above this threshold will be filtered out. Default: 0.03 (3%)."
+                },
+                "tertiary_max_nhomalt": {
+                    "type": "integer",
+                    "description": "Maximum number of homozygous alternate genotypes.",
+                    "default": 4,
+                    "fa_icon": "fas fa-users",
+                    "help_text": "Maximum number of homozygous alternate genotypes in gnomAD for variant filtering. Default: 4."
+                },
+                "tertiary_max_ac": {
+                    "type": "integer",
+                    "description": "Maximum allele count for variant filtering.",
+                    "default": 4,
+                    "fa_icon": "fas fa-hashtag",
+                    "help_text": "Maximum gnomAD allele count for variant filtering. Default: 4."
+                },
+                "tertiary_min_gq": {
+                    "type": "integer",
+                    "description": "Minimum genotype quality for variant filtering.",
+                    "default": 5,
+                    "fa_icon": "fas fa-chart-line",
+                    "help_text": "Minimum genotype quality (GQ) score for variant inclusion. Default: 5."
+                },
+                "glnexus_mem_gb": {
+                    "type": "integer",
+                    "description": "GLnexus memory allocation in GB.",
+                    "default": 60,
+                    "fa_icon": "fas fa-memory",
+                    "help_text": "Memory allocation for GLnexus joint calling in GB. Higher values may be needed for large families. Default: 60 GB."
                 }
             }
         }

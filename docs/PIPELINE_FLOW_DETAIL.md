@@ -49,9 +49,17 @@ PBMM2_ALIGN (HiFi reads → aligned BAM)
     ↓
 PARAPHASE (Read-based phasing)
     ↓
-HIPHASE (Haplotype phasing)
+SAWFISH_DISCOVER (SV discovery using DEEPVARIANT VCF) [Optional]
+    ↓
+SAWFISH_CALL (SV calling & annotation) [Optional]
+    ↓
+HIPHASE (Haplotype phasing using Small VCF + SV VCF)
     ↓
 TRGT (Tandem repeat genotyping)
+    ↓
+PBSTARPHASE (Star-based phasing) [Optional]
+METHYLATION_PILEUP → METHBAT (Methylation) [Optional]
+PHARMCAT (Pharmacogenomics) [Optional]
     ↓
 MULTIQC (QC aggregation)
 ```
@@ -84,11 +92,68 @@ MULTIQC (QC aggregation)
 - **Output**: tuple(meta, json, bam, bai, vcf, vcf_tbi)
 - **Resources**: 24 CPUs, 128 GB, 4h (process_high)
 
+#### SAWFISH_DISCOVER (Optional)
+- **Container**: `quay.io/pacbio/sawfish@sha256:18ba096219fea38d6b32f5706fb794a05cc5d1d6cc16e2a09e3a13d62d8181d4`
+- **Input**:
+  ```groovy
+  tuple val(meta), path(bam), path(bai)
+  path ref_fasta, path ref_fasta_index
+  path exclude_bed, path exclude_bed_index
+  path expected_male_bed, path expected_female_bed
+  tuple val(meta2), path(small_vcf), path(small_vcf_tbi)  # DEEPVARIANT VCF
+  ```
+- **Output**:
+  ```groovy
+  tuple val(meta), path("${meta.id}.discover.tar")
+  path "versions.yml"
+  ```
+- **Resources**: 24 CPUs, 128 GB, 8h (process_high)
+- **참고**: DEEPVARIANT small variant VCF를 MAF로 사용하여 SV 발견
+- **Skip**: `--skip-sawfish`로 비활성화 가능
+
+#### SAWFISH_CALL (Optional)
+- **Container**: `quay.io/pacbio/sawfish@sha256:18ba096219fea38d6b32f5706fb794a05cc5d1d6cc16e2a09e3a13d62d8181d4`
+- **Input**:
+  ```groovy
+  tuple val(meta), path(bam), path(bai)
+  path discover_tar  # SAWFISH_DISCOVER 출력
+  path ref_fasta, path ref_fasta_index
+  ```
+- **Output**:
+  ```groovy
+  tuple val(meta), path("${meta.id}.sv.vcf.gz"), path("${meta.id}.sv.vcf.gz.tbi"), emit: vcf
+  path "${meta.id}.sv.supporting_reads.json.gz", emit: supporting_reads
+  path "${meta.id}.sv.copynum.bedgraph", emit: copynum_bedgraph
+  path "${meta.id}.sv.depth.bw", emit: depth_bw
+  path "${meta.id}.sv.gc_bias_corrected_depth.bw", emit: gc_bias_corrected_depth_bw
+  path "${meta.id}.sv.maf.bw", emit: maf_bw
+  path "${meta.id}.sv.copynum.summary.json", emit: copynum_summary
+  path "versions.yml", emit: versions
+  ```
+- **Resources**: 24 CPUs, 128 GB, 8h (process_high)
+- **참고**: SV 호출 및 annotation (sawshark 사용)
+- **Skip**: `--skip-sawfish`로 비활성화 가능
+
 #### HIPHASE
-- **Container**: `quay.io/pacbio/hiphase:1.5.0`
-- **Input**: tuple(meta, bam, bai, vcf, vcf_tbi, ref_fasta, ref_fasta_index)
-- **Output**: tuple(meta, phased_bam, phased_bai, phased_vcf, phased_vcf_tbi, stats, blocks, summary)
+- **Container**: `quay.io/pacbio/hiphase:1.6.0_build1`
+- **Input**:
+  ```groovy
+  tuple val(meta), path(bam), path(bai)
+  path small_vcf, path small_vcf_tbi  # DEEPVARIANT small variants
+  path sv_vcf, path sv_vcf_tbi        # SAWFISH_CALL SV variants
+  path ref_fasta, path ref_fasta_index
+  ```
+- **Output**:
+  ```groovy
+  tuple val(meta), path(hiphase.bam), path(hiphase.bam.bai), emit: bam
+  tuple val(meta), path(hiphase.small.vcf.gz), path(hiphase.small.vcf.gz.tbi), emit: small_vcf
+  tuple val(meta), path(hiphase.sv.vcf.gz), path(hiphase.sv.vcf.gz.tbi), emit: sv_vcf
+  path "hiphase.stats.json", emit: stats
+  path "hiphase.blocks.json", emit: blocks
+  path "hiphase.summary.json", emit: summary
+  ```
 - **Resources**: 24 CPUs, 128 GB, 4h (process_high)
+- **참고**: Small variant VCF + Structural variant VCF를 사용하여 haplotype phasing 수행
 
 #### TRGT
 - **Container**: `quay.io/pacbio/trgt:5.0.0`

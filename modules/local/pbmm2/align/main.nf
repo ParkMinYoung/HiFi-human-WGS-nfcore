@@ -2,7 +2,7 @@ process PBMM2_ALIGN {
     tag "$meta.id"
     label 'process_max'
 
-    container "quay.io/biocontainers/pbmm2:1.17.0--h9ee0642_0"
+    container "quay.io/pacbio/pbmm2@sha256:5f3f4d1f5dbea5cd4c388ee26b2fecbbb7dbcef449343633e039dca3d3725859"
 
     input:
     tuple val(meta), path(bam)

@@ -25,17 +25,30 @@ nf-core HiFi Human WGS 파이프라인은 **이중监控系统(Dual Monitoring S
 
 | 문서 | 용도 | 대상 |
 |------|------|------|
-| [TROUBLESHOOTING_TUPLE_WARNINGS.md](TROUBLESHOOTING_TUPLE_WARNINGS.md) | Tuple 경고 해결 | 개발자 |
-| [REUSE_CLEANUP_RESUME.md](REUSE_CLEANUP_RESUME.md) | -resume 사용법 | 모든 사용자 |
-| [REUSE_HIFI_MODULES_INTEGRATION.md](REUSE_HIFI_MODULES_INTEGRATION.md) | HiFi modules 통합 | 개발자 |
-| [REUSE_OPTIONAL_MODULES_PATTERN.md](REUSE_OPTIONAL_MODULES_PATTERN.md) | Optional modules | 개발자 |
+| [GUIDE_troubleshooting.md](GUIDE_troubleshooting.md) | Tuple 경고 해결 | 개발자 |
+| [GUIDE_testing.md](GUIDE_testing.md) | -resume 사용법 | 모든 사용자 |
+| [GUIDE_module_integration.md](GUIDE_module_integration.md) | HiFi modules 통합 | 개발자 |
+| [GUIDE_optional_modules.md](GUIDE_optional_modules.md) | Optional modules | 개발자 |
 
 ### 📚 개발 문서
 
 | 문서 | 용도 | 대상 |
 |------|------|------|
+| [GUIDES_INDEX.md](GUIDES_INDEX.md) | **가이드 문서 인덱스** | 모든 개발자 |
 | [GIT.md](GIT.md) | Git 사용 가이드 | 개발자 |
 | [CODE_LOG.md](CODE_LOG.md) | 코드 변경 로그 | 개발자 |
+| [GUIDE_workflow_development.md](GUIDE_workflow_development.md) | 코드 수정 표준 절차 (SOP) | 개발자 |
+| [DOCUMENTATION_STRUCTURE.md](DOCUMENTATION_STRUCTURE.md) | 문서 구조 표준 가이드 | 개발자 |
+
+### 📦 Archive (과거 보고서)
+
+| 문서 | 용도 | 대상 |
+|------|------|------|
+| [archive/README.md](archive/README.md) | Archive 인덱스 | 모든 사용자 |
+| [archive/completion/real_tool_implementation.md](archive/completion/real_tool_implementation.md) | 실제 도구 실행 구현 완료 보고서 | 개발자 |
+| [archive/reports/2026-02-28_pipeline_progress.md](archive/reports/2026-02-28_pipeline_progress.md) | Pipeline 진행 상황 보고 | 개발자 |
+| [archive/completion/optional_modules_stub.md](archive/completion/optional_modules_stub.md) | Optional modules stub 구현 문서 | 개발자 |
+| [archive/completion/singleton_workflow.md](archive/completion/singleton_workflow.md) | Singleton workflow 완료 문서 | 개발자 |
 
 ---
 

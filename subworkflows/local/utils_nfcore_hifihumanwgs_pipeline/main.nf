@@ -104,12 +104,10 @@ workflow PIPELINE_INITIALISATION {
 
     channel
         .fromList(samplesheetToList(params.input, "${projectDir}/assets/schema_input.json"))
-        .map { meta, bam, sex, phenotype, paternal_id, maternal_id ->
-            // Add pedigree info to meta for HiFi WGS pipeline
-            meta['sex'] = sex
-            meta['phenotype'] = phenotype
-            meta['paternal_id'] = paternal_id
-            meta['maternal_id'] = maternal_id
+        .map { row ->
+            // samplesheetToList returns: [meta, bam] where meta already contains all fields
+            def meta = row[0]
+            def bam = row[1]
             // Return tuple(meta, bam) format
             return [ meta, bam ]
         }

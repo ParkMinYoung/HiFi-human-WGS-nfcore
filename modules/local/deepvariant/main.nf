@@ -1,6 +1,6 @@
 process DEEPVARIANT {
     tag "$meta.id"
-    label 'process_high'
+    label 'process_max_high'
 
     container "docker.io/google/deepvariant:1.9.0"
 
